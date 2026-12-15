@@ -1,10 +1,11 @@
 #!/bin/bash
 
-set -e
-cd "$(dirname "$0")"
-
 set -a
 source .env
 set +a
 
-exec ./mvnw spring-boot:run
+export GRPC_PORT="${1:-$GRPC_PORT}"
+export SERVER_ROLE="${2:-$SERVER_ROLE}"
+export BRANCH_ID="${3-${BRANCH_ID:-}}"
+
+./mvnw spring-boot:run
