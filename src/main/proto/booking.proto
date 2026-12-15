@@ -4,3 +4,13 @@ package booking;
 
 option java_package = "com.restaurant.booking.grpc";
 option java_multiple_files = true;
+
+service HealthService {
+    rpc Ping(PingRequest) returns (PingResponse);
+}
+
+message PingRequest {}
+
+message PingResponse {
+  string message = 1;
+}
