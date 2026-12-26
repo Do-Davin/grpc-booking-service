@@ -1,7 +1,9 @@
-package com.restaurant.booking_service.model;
+package com.restaurant.booking_service.model.entity;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import com.restaurant.booking_service.model.base.AuditModel;
+import com.restaurant.booking_service.model.enums.PlaceType;
 import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

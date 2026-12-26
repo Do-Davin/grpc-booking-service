@@ -1,4 +1,4 @@
-package com.restaurant.booking_service.model;
+package com.restaurant.booking_service.model.entity;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import com.restaurant.booking_service.model.base.AuditModel;
+import com.restaurant.booking_service.model.enums.CancelledBy;
+import com.restaurant.booking_service.model.enums.ReservationStatus;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.Column;

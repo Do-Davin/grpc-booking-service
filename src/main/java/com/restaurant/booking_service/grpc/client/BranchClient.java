@@ -1,4 +1,4 @@
-package com.restaurant.booking_service;
+package com.restaurant.booking_service.grpc.client;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -1,5 +1,6 @@
-package com.restaurant.booking_service.model;
+package com.restaurant.booking_service.model.entity;
 
+import com.restaurant.booking_service.model.base.AuditModel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

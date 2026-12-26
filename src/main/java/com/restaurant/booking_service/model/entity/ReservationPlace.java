@@ -1,6 +1,7 @@
-package com.restaurant.booking_service.model;
+package com.restaurant.booking_service.model.entity;
 
 import java.time.LocalDateTime;
+import com.restaurant.booking_service.model.id.ReservationPlaceId;
 import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

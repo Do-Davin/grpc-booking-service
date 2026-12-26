@@ -1,4 +1,4 @@
-package com.restaurant.booking_service.model;
+package com.restaurant.booking_service.model.base;
 
 import java.time.LocalDateTime;
 import org.hibernate.annotations.CreationTimestamp;

@@ -1,4 +1,4 @@
-package com.restaurant.booking_service;
+package com.restaurant.booking_service.grpc.interceptor;
 
 import org.springframework.grpc.server.GlobalServerInterceptor;
 import org.springframework.stereotype.Component;
