@@ -248,7 +248,7 @@ Deleting a reservation also deletes its `reservation_places` rows. Nothing else 
 
 PostgreSQL refuses a reservation that overlaps another one for the same room or table, even when two servers save at the same moment. One booking can start exactly when another ends.
 
-The constraint `reservation_places_no_overlap` does this. It can only compare rows of a single table, which is why `reservation_places` repeats the reservation's times. The times are part of the foreign key, so they always match the reservation and move with it.
+The trigger in [prevent_double_booking.sql](../../src/main/resources/db/functions/prevent_double_booking.sql) does this. It locks the place, so other bookings for it wait, and then looks for one that overlaps. It checks the times in `reservation_places`, so they must always match the reservation's. `Reservation.setTimes` changes both.
 
 The refused reservation gets PostgreSQL error `23P01`. If two reservations save several of the same places at the same moment, one can get `40P01` (deadlock) instead, and the service should try that one again.
 
@@ -277,10 +277,18 @@ The schema doesn't enforce these:
 - **Two hours per booking**, unless staff change it. If branches need different lengths, add a column for it to `branches`.
 - **Bookings only.** Staff accounts, payments and menus aren't covered.
 
-## Loading the schema
+## Creating the tables
+
+Hibernate creates the tables from the model classes when the application starts. After the first start, load the double-booking function once into each database:
 
 ```bash
-psql -h localhost -U postgres -d booking_db -f docs/database/schema.sql
+psql -h localhost -U postgres -d booking_db -f src/main/resources/db/functions/prevent_double_booking.sql
 ```
 
-Do this before adding JPA entities. With `ddl-auto=update`, Hibernate creates any missing tables itself, and it won't add the overlap constraint.
+**Until you do, nothing prevents double bookings**, and the application shows no error.
+
+You don't need to run `schema.sql`. It's the reference design, and the tables Hibernate creates differ from it mainly in three ways:
+
+- The enum types are named after the Java enums: `placetype`, `reservationstatus` and `cancelledby`.
+- The trigger replaces the constraint `reservation_places_no_overlap`, and `Reservation.setTimes` replaces the foreign key on the times.
+- The Java classes fill in the default values, not PostgreSQL. A row added with plain SQL has to include `created_at`, `updated_at`, `is_active` and `status`.
