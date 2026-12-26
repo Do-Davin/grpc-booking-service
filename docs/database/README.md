@@ -53,7 +53,7 @@ erDiagram
     places {
         integer id PK
         integer branch_id FK
-        varchar(20) type "ROOM or TABLE"
+        place_type type "ROOM or TABLE"
         varchar(100) name
         integer capacity
         boolean is_active
@@ -76,10 +76,10 @@ erDiagram
         integer party_size
         timestamp starts_at
         timestamp ends_at
-        varchar(20) status "PENDING, CONFIRMED, ..."
+        reservation_status status "PENDING, CONFIRMED, ..."
         varchar(255) status_reason "optional"
         timestamp cancelled_at "optional"
-        varchar(20) cancelled_by "optional"
+        cancelled_by_type cancelled_by "optional"
         text notes "optional"
         timestamp created_at
         timestamp updated_at
@@ -108,6 +108,20 @@ The same diagram as an image: [erd.png](erd.png).
 
 Columns are `NOT NULL` unless marked optional. PostgreSQL generates every `id` and fills in `created_at` and `updated_at` when a row is added. After that, the service has to set `updated_at` on each change.
 
+### Enum types
+
+Columns with a fixed list of values use a PostgreSQL enum type, which refuses any other value with error `22P02`.
+
+| Type | Values | Used by |
+|---|---|---|
+| `place_type` | `ROOM`, `TABLE` | `places.type` |
+| `reservation_status` | See [Reservation status](#reservation-status) | `reservations.status` |
+| `cancelled_by_type` | `CUSTOMER`, `RESTAURANT` | `reservations.cancelled_by` |
+
+`ALTER TYPE` can add or rename a value later, but it can't remove one.
+
+In the JPA entities, these fields need both `@Enumerated(EnumType.STRING)` and `@JdbcTypeCode(SqlTypes.NAMED_ENUM)`. Without the second one, Hibernate can't save to an enum column, and with `ddl-auto=update` it changes the column to `varchar(255)` when the application starts. In JPQL queries, pass enum values as parameters, because a value written in the query itself fails.
+
 ### `branches`
 
 | Column | Type | Key | Notes |
@@ -127,7 +141,7 @@ Everything a customer can book: private rooms and dining tables. A room is alway
 |---|---|---|---|
 | `id` | `integer` | PK | |
 | `branch_id` | `integer` | FK → `branches.id` | |
-| `type` | `varchar(20)` | | `ROOM` or `TABLE` |
+| `type` | `place_type` | | `ROOM` or `TABLE` |
 | `name` | `varchar(100)` | | Room name or table number, such as `VIP 1` or `A3`. Unique within the branch and type |
 | `capacity` | `integer` | | Most guests it can hold. Above 0 |
 | `is_active` | `boolean` | | Default `true`. `false` means it can't be booked |
@@ -156,10 +170,10 @@ The rooms and tables a reservation holds are in `reservation_places`.
 | `party_size` | `integer` | | Number of guests. Above 0 |
 | `starts_at` | `timestamp` | | When the guests arrive |
 | `ends_at` | `timestamp` | | Later than `starts_at`. See [End time](#end-time) |
-| `status` | `varchar(20)` | | Default `PENDING`. See [Reservation status](#reservation-status) |
+| `status` | `reservation_status` | | Default `PENDING`. See [Reservation status](#reservation-status) |
 | `status_reason` | `varchar(255)` | | Optional. Why it was rejected or cancelled |
 | `cancelled_at` | `timestamp` | | Optional. When it was cancelled |
-| `cancelled_by` | `varchar(20)` | | Optional. `CUSTOMER` or `RESTAURANT` |
+| `cancelled_by` | `cancelled_by_type` | | Optional. `CUSTOMER` or `RESTAURANT` |
 | `notes` | `text` | | Optional. Special requests |
 | `created_at`, `updated_at` | `timestamp` | | |
 
