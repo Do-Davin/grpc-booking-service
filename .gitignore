@@ -35,3 +35,6 @@ build/
 # env
 .env
 .env.*
+
+# AI agents
+CLAUDE.md
