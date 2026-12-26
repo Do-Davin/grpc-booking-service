@@ -12,13 +12,14 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-/** One room or table held by a reservation. Create it with {@link Reservation#addPlace}. */
+/** One room or table held by a reservation. Create it with ReservationService.addPlace. */
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Setter
+@NoArgsConstructor
 @Entity
 @IdClass(ReservationPlaceId.class)
 @Table(
@@ -43,15 +44,4 @@ public class ReservationPlace {
 
     @Column(name = "ends_at", nullable = false)
     private LocalDateTime endsAt;
-
-    ReservationPlace(Reservation reservation, Place place) {
-        this.reservation = reservation;
-        this.place = place;
-        copyTimes();
-    }
-
-    void copyTimes() {
-        startsAt = reservation.getStartsAt();
-        endsAt = reservation.getEndsAt();
-    }
 }
