@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package booking;
+
+option java_package = "com.restaurant.booking.grpc";
+option java_multiple_files = true;
+option java_outer_classname = "PlaceProto";
+
+service PlaceService {
+    rpc ListPlaces(ListPlacesRequest) returns (ListPlacesResponse);
+}
+
+message ListPlacesRequest {
+  int32 branch_id = 1;
+}
+
+message PlaceResponse {
+  enum PlaceType {
+    PLACE_TYPE_UNSPECIFIED = 0;
+    ROOM = 1;
+    TABLE = 2;
+  }
+
+  int32 id = 1;
+  PlaceType type = 2;
+  string name = 3;
+  int32 capacity = 4;
+}
+
+message ListPlacesResponse {
+  repeated PlaceResponse places = 1;
+}

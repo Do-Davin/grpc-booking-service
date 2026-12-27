@@ -34,7 +34,7 @@ public class HealthGrpcService extends HealthServiceGrpc.HealthServiceImplBase {
             } else if (branchClient.isPresent()) {
                 responseObserver.onNext(
                         branchClient.get()
-                                .getStub(branchId)
+                                .getHealthStub(branchId)
                                 .withDeadlineAfter(3, TimeUnit.SECONDS)
                                 .ping(PingRequest.newBuilder().build()));
             } else {
