@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import com.restaurant.booking.grpc.HealthServiceGrpc;
+import com.restaurant.booking.grpc.PlaceServiceGrpc;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import jakarta.annotation.PreDestroy;
@@ -30,12 +31,20 @@ public class BranchClient {
         }
     }
 
-    public HealthServiceGrpc.HealthServiceBlockingStub getStub(String branchId) {
+    public HealthServiceGrpc.HealthServiceBlockingStub getHealthStub(String branchId) {
+        return HealthServiceGrpc.newBlockingStub(getChannel(branchId));
+    }
+
+    public PlaceServiceGrpc.PlaceServiceBlockingStub getPlaceStub(String branchId) {
+        return PlaceServiceGrpc.newBlockingStub(getChannel(branchId));
+    }
+
+    private ManagedChannel getChannel(String branchId) {
         if (!channels.containsKey(branchId)) {
             throw new IllegalArgumentException("Unknown branch: " + branchId);
         }
 
-        return HealthServiceGrpc.newBlockingStub(channels.get(branchId));
+        return channels.get(branchId);
     }
 
     @PreDestroy
