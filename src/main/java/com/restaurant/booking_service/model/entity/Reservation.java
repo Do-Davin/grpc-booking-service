@@ -66,10 +66,11 @@ public class Reservation extends AuditModel {
     @Column(name = "party_size", nullable = false)
     private Integer partySize;
 
-    /** Change the times with ReservationService.setTimes, so reservation_places changes too. */
+    @Setter(AccessLevel.NONE) // use setTimes
     @Column(name = "starts_at", nullable = false)
     private LocalDateTime startsAt;
 
+    @Setter(AccessLevel.NONE) // use setTimes
     @Column(name = "ends_at", nullable = false)
     private LocalDateTime endsAt;
 
@@ -94,7 +95,18 @@ public class Reservation extends AuditModel {
     private String notes;
 
     /** The rooms and tables this reservation holds. Clear the list to free them. */
-    @Setter(AccessLevel.NONE) // Hibernate needs to keep the same list
+    @Setter(AccessLevel.NONE) // use addPlace
     @OneToMany(mappedBy = "reservation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ReservationPlace> places = new ArrayList<>();
+
+    public void addPlace(Place place) {
+        places.add(new ReservationPlace(this, place));
+    }
+
+    /** Also updates the times in reservation_places, which prevent_double_booking checks. */
+    public void setTimes(LocalDateTime startsAt, LocalDateTime endsAt) {
+        this.startsAt = startsAt;
+        this.endsAt = endsAt;
+        places.forEach(ReservationPlace::copyTimes);
+    }
 }
