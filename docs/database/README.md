@@ -248,7 +248,7 @@ Deleting a reservation also deletes its `reservation_places` rows. Nothing else 
 
 PostgreSQL refuses a reservation that overlaps another one for the same room or table, even when two servers save at the same moment. One booking can start exactly when another ends.
 
-The trigger in [prevent_double_booking.sql](../../src/main/resources/db/functions/prevent_double_booking.sql) does this. It locks the place, so other bookings for it wait, and then looks for one that overlaps. It checks the times in `reservation_places`, so they must always match the reservation's. `ReservationService.setTimes` changes both.
+The trigger in [prevent_double_booking.sql](../../src/main/resources/db/functions/prevent_double_booking.sql) does this. It locks the place, so other bookings for it wait, and then looks for one that overlaps. It checks the times in `reservation_places`, so they must always match the reservation's. `Reservation.setTimes` changes both.
 
 The refused reservation gets PostgreSQL error `23P01`. If two reservations save several of the same places at the same moment, one can get `40P01` (deadlock) instead, and the service should try that one again.
 
@@ -290,5 +290,5 @@ psql -h localhost -U postgres -d booking_db -f src/main/resources/db/functions/p
 You don't need to run `schema.sql`. It's the reference design, and the tables Hibernate creates differ from it mainly in three ways:
 
 - The enum types are named after the Java enums: `placetype`, `reservationstatus` and `cancelledby`.
-- The trigger replaces the constraint `reservation_places_no_overlap`, and `ReservationService.setTimes` replaces the foreign key on the times.
+- The trigger replaces the constraint `reservation_places_no_overlap`, and `Reservation.setTimes` replaces the foreign key on the times.
 - The Java classes fill in the default values, not PostgreSQL. A row added with plain SQL has to include `created_at`, `updated_at`, `is_active` and `status`.
